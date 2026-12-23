@@ -1,0 +1,8 @@
+name: kingston-payments
+owner: payments-data@example.com
+domain: Finance
+type: postgres
+description: Customer accounts, card payments and marketing tables built from them
+settings:
+  # The name of an environment variable, never the connection string itself.
+  dsn_env: KINGSTON_PAYMENTS_DSN

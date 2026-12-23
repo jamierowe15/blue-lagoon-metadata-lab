@@ -1,0 +1,49 @@
+# Alerts are code, so they get tests too: promtool test rules alerts_test.yml
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: lagoon_last_scan_timestamp_seconds{source="stuck"}
+        values: 0x200
+      - series: lagoon_refused_requests_total
+        values: 0+60x200
+      - series: lagoon_http_requests_total{route="GET /v1/sources",code="200"}
+        values: 0+90x200
+      - series: lagoon_http_requests_total{route="GET /v1/sources",code="500"}
+        values: 0+10x200
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: SourceNotScanned
+        exp_alerts: []
+      - eval_time: 3h
+        alertname: SourceNotScanned
+        exp_alerts:
+          - exp_labels: { severity: warning, source: stuck }
+            exp_annotations:
+              summary: stuck has not been scanned for over two hours
+              runbook: docs/runbook.md#a-source-is-not-being-scanned
+      - eval_time: 30m
+        alertname: ManyRefusedRequests
+        exp_alerts:
+          - exp_labels: { severity: warning }
+            exp_annotations:
+              summary: Many requests are being refused
+              runbook: docs/runbook.md#many-requests-are-refused
+      - eval_time: 30m
+        alertname: ApiErrors
+        exp_alerts:
+          - exp_labels: { severity: critical }
+            exp_annotations:
+              summary: More than 5% of API requests are failing
+              runbook: docs/runbook.md#the-api-returns-errors
+  - interval: 1m
+    input_series:
+      - series: lagoon_http_requests_total{route="GET /v1/sources",code="200"}
+        values: 0+100x60
+      - series: lagoon_http_requests_total{route="GET /v1/sources",code="500"}
+        values: 0+1x60
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: ApiErrors
+        exp_alerts: []

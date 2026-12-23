@@ -1,0 +1,26 @@
+# Business terms. "broader" builds the hierarchy that the graph searches.
+- name: Personal Information
+  definition: Information about a person who can be identified from it.
+- name: Contact Detail
+  definition: Information used to reach a person.
+  broader: Personal Information
+- name: Email
+  definition: An address that receives electronic mail.
+  broader: Contact Detail
+- name: Phone
+  definition: A number that reaches a person by call or text.
+  broader: Contact Detail
+- name: Person Name
+  definition: The name a person is known by.
+  broader: Personal Information
+- name: Date of Birth
+  definition: The day a person was born.
+  broader: Personal Information
+- name: Social Insurance Number
+  definition: The nine-digit number the Government of Canada issues to a person.
+  broader: Personal Information
+- name: Financial Information
+  definition: Information about money, accounts or payments.
+- name: Payment Card
+  definition: The long number on a credit or debit card.
+  broader: Financial Information

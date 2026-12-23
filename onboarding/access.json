@@ -1,0 +1,22 @@
+{
+  "issuers": [
+    {
+      "name": "github",
+      "issuer": "${LAGOON_ISSUER}",
+      "audience": "blue-lagoon",
+      "jwks_url": "${LAGOON_JWKS_URL}"
+    }
+  ],
+  "rules": [
+    {
+      "role": "steward",
+      "issuer": "github",
+      "claims": { "repository_id": "${GITHUB_REPOSITORY_ID}", "workflow": "lab" }
+    },
+    {
+      "role": "scanner",
+      "issuer": "github",
+      "claims": { "repository_id": "${GITHUB_REPOSITORY_ID}", "workflow": "lab" }
+    }
+  ]
+}

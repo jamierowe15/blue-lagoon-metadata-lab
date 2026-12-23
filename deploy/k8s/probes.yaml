@@ -1,0 +1,38 @@
+# Two test pods. "probe" may reach the API. "stranger" may reach nothing.
+apiVersion: v1
+kind: Pod
+metadata: { name: probe, namespace: lagoon, labels: { app: lagoon-probe } }
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+  containers:
+    - name: main
+      image: lagoon-scanner:lab
+      imagePullPolicy: Never
+      command: [sleep, "1800"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: { drop: [ALL] }
+      volumeMounts: [{ name: config, mountPath: /config, readOnly: true }]
+  volumes:
+    - name: config
+      configMap: { name: lagoon-config }
+---
+apiVersion: v1
+kind: Pod
+metadata: { name: stranger, namespace: lagoon, labels: { app: stranger } }
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 1
+  securityContext: { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }
+  containers:
+    - name: main
+      image: lagoon-scanner:lab
+      imagePullPolicy: Never
+      command: [sleep, "1800"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: { drop: [ALL] }

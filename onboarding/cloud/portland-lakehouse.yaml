@@ -1,0 +1,10 @@
+name: portland-lakehouse
+owner: lakehouse-data@example.com
+domain: Analytics
+type: databricks
+description: Sample order data in Databricks Unity Catalog
+settings:
+  host_env: DATABRICKS_HOST
+  token_env: DATABRICKS_TOKEN
+  warehouse_env: DATABRICKS_WAREHOUSE_ID
+  schema: samples.tpch

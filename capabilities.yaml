@@ -1,0 +1,51 @@
+# What this project demonstrates, and which checks prove it.
+# scripts/checklist.py marks an item as passed only if every check really ran.
+# "workflow" items need a cloud account, so they are looked up separately.
+
+Software engineering:
+  - { title: Python scanner and command line, checks: [python-tests, python-lint], where: python/ }
+  - { title: Go service, checks: [go-tests, go-lint], where: go/ }
+  - { title: Documented REST API with paging and safe updates, checks: [go-tests, no-lost-updates], where: go/internal/api/ }
+  - { title: Python SDK with retries and sign-in, checks: [python-tests, sdk-search], where: python/src/lagoon/sdk.py }
+  - { title: Reusable Go client shared by tools, checks: [go-tests, terraform-onboards], where: go/client/ }
+  - { title: Reusable connector framework, checks: [python-tests, harvest], where: python/src/lagoon/connectors/ }
+
+Platform automation:
+  - { title: Custom Terraform provider, checks: [terraform-onboards, terraform-no-drift], where: go/internal/provider/ }
+  - { title: Onboarding as code that repairs manual changes, checks: [terraform-repairs], where: onboarding/main.tf }
+  - { title: Metrics and tested alerts, checks: [metrics, alert-tests], where: deploy/monitoring/ }
+  - { title: Change records and an audit trail, checks: [human-decision, audit-trail, change-detection], where: onboarding/decisions.yaml }
+
+Cloud and infrastructure:
+  - { title: Hardened containers, checks: [k8s-running], where: deploy/images/ }
+  - { title: Kubernetes deployment and scheduled jobs, checks: [k8s-running, k8s-scan], where: deploy/k8s/ }
+  - { title: Updates without downtime, checks: [k8s-zero-downtime], where: scripts/availability.py }
+  - { title: Azure infrastructure as code, checks: [azure-config], where: deploy/azure/main.tf }
+  - { title: Live scan of Azure Storage, workflow: azure.yml, where: .github/workflows/azure.yml }
+
+Enterprise integration:
+  - { title: Identity federation with GitHub, checks: [federated-sign-in], where: go/internal/auth/ }
+  - { title: Identity federation with Kubernetes, checks: [k8s-scan, k8s-roles], where: deploy/k8s/access.json }
+  - { title: Least-privilege access, checks: [least-privilege, k8s-roles], where: onboarding/access.json }
+  - { title: Encrypted traffic and closed network paths, checks: [k8s-network, federated-sign-in], where: deploy/k8s/network.yaml }
+  - { title: One API across different kinds of system, checks: [harvest, lineage], where: go/internal/api/openapi.yaml }
+
+Metadata and data platforms:
+  - { title: Automated metadata harvesting, checks: [harvest, no-raw-data], where: python/src/lagoon/scan.py }
+  - { title: Sensitive data classification, checks: [classification], where: python/src/lagoon/rules.yaml }
+  - { title: Enrichment with business meaning, checks: [ontology-search], where: onboarding/glossary.yaml }
+  - { title: Column lineage across systems, checks: [lineage, impact-analysis], where: python/src/lagoon/lineage.py }
+  - { title: Schema change detection, checks: [change-detection], where: go/internal/api/records.go }
+  - { title: Export in Collibra's import layout (not loaded into a real Collibra), checks: [collibra-export], where: python/src/lagoon/collibra.py }
+  - { title: Databricks Unity Catalog connector (tested against a stand-in), checks: [python-tests], where: python/src/lagoon/connectors/databricks.py }
+  - { title: Live scan of Databricks Unity Catalog, workflow: databricks.yml, where: .github/workflows/databricks.yml }
+
+Semantic technologies:
+  - { title: Ontology built on open standards, checks: [governance-rules], where: python/src/lagoon/semantics/ontology.ttl }
+  - { title: Knowledge graph that answers questions, checks: [ontology-search, lineage], where: python/src/lagoon/graph.py }
+  - { title: Governance standards tested as rules, checks: [governance-rules], where: python/src/lagoon/semantics/shapes.ttl }
+
+Self-service and scale:
+  - { title: Onboarding by form or file, checks: [python-tests, terraform-onboards], where: .github/ISSUE_TEMPLATE/onboard.yml }
+  - { title: A second person approves decisions, checks: [python-tests, human-decision], where: python/src/lagoon/decisions.py }
+  - { title: "1,000 sources, with failures contained", checks: [scale], where: scripts/e2e.py }

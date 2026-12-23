@@ -1,0 +1,195 @@
+name: lab
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Tests and code checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # A throwaway database, deleted when this job ends.
+          POSTGRES_PASSWORD: lab-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      LAGOON_TEST_DSN: postgres://postgres:lab-only@localhost:5432/postgres?sslmode=disable
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: hashicorp/setup-terraform@v4
+      - run: pip install -e "python[dev,azure]"
+      - run: bash scripts/install-promtool.sh
+      - name: Python tests
+        run: python scripts/evidence.py python-tests -- pytest -q python/tests
+      - name: Python style and security rules
+        if: ${{ !cancelled() }}
+        run: python scripts/evidence.py python-lint -- ruff check --config python/pyproject.toml python scripts
+      - name: Go tests
+        if: ${{ !cancelled() }}
+        run: python scripts/evidence.py go-tests -- go -C go test -race ./...
+      - name: Go style
+        if: ${{ !cancelled() }}
+        run: python scripts/evidence.py go-lint -- bash -c 'cd go && go vet ./... && test -z "$(gofmt -l .)"'
+      - name: Alert tests
+        if: ${{ !cancelled() }}
+        working-directory: deploy/monitoring
+        run: python ../../scripts/evidence.py alert-tests -- promtool test rules alerts_test.yml
+      - name: Azure configuration is valid
+        if: ${{ !cancelled() }}
+        run: >-
+          python scripts/evidence.py azure-config -- bash -c
+          'terraform fmt -check -recursive &&
+          terraform -chdir=deploy/azure init -backend=false -input=false &&
+          terraform -chdir=deploy/azure validate'
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence-quality
+          path: evidence/
+
+  platform:
+    name: Whole platform, end to end
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # lets this job prove who it is, instead of using a password
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # A throwaway database, deleted when this job ends.
+          POSTGRES_PASSWORD: lab-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ADMIN_DSN: postgresql://postgres:lab-only@localhost:5432/postgres
+      READER_PASSWORD: lab-reader
+      KINGSTON_PAYMENTS_DSN: postgresql://metadata_reader:lab-reader@localhost:5432/postgres
+      LAGOON_DB_DSN: postgres://postgres:lab-only@localhost:5432/lagoon?sslmode=disable
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+      - run: pip install ./python
+      - run: bash scripts/install-promtool.sh
+      - name: Build the API and the Terraform provider
+        run: go -C go build -o ../bin/ ./cmd/...
+      - name: Create the sources and run the pipelines
+        run: |
+          psql "$ADMIN_DSN" -c 'CREATE DATABASE lagoon'
+          python scripts/seed.py
+      - name: Run and check the platform
+        run: python scripts/e2e.py
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence-platform
+          path: evidence/
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: results
+          path: out/
+
+  kubernetes:
+    name: Kubernetes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ./python
+      - name: Build both container images
+        run: |
+          CGO_ENABLED=0 go -C go build -trimpath -ldflags="-s -w" -o ../bin/ ./cmd/lagoon-api
+          docker build -t lagoon-api:lab -f deploy/images/api.Dockerfile .
+          docker build -t lagoon-scanner:lab -f deploy/images/scanner.Dockerfile .
+      - name: Start a cluster
+        run: |
+          kind create cluster --name lagoon --wait 120s
+          kind load docker-image --name lagoon lagoon-api:lab lagoon-scanner:lab
+      - name: Run and check the platform on Kubernetes
+        run: python scripts/k8s.py
+      - name: Show the cluster if something failed
+        if: failure()
+        run: |
+          kubectl -n lagoon get pods,events || true
+          kubectl -n lagoon logs -l app=lagoon-api --tail=30 || true
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence-kubernetes
+          path: evidence/
+
+  checklist:
+    name: Checklist
+    needs: [quality, platform, kubernetes]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: evidence-*
+          path: evidence
+          merge-multiple: true
+      - name: Build the checklist from what really ran
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/checklist.py > CHECKLIST.md && code=0 || code=$?
+          cat CHECKLIST.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: checklist
+          path: CHECKLIST.md

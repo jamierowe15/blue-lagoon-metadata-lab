@@ -1,0 +1,46 @@
+# Self-service onboarding: fill in a form, get an answer, open a pull request.
+name: onboard
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: onboard-${{ github.event.issue.number }}
+
+jobs:
+  check:
+    if: startsWith(github.event.issue.title, '[onboard]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ./python
+      - id: form
+        run: python scripts/issue_form.py
+      # Anyone can ask, but only people with access to this repo get a branch.
+      - name: Prepare the branch
+        if: >-
+          steps.form.outputs.name != '' &&
+          contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)
+        env:
+          NAME: ${{ steps.form.outputs.name }}
+          LOGIN: ${{ github.event.issue.user.login }}
+          LOGIN_ID: ${{ github.event.issue.user.id }}
+        run: |
+          git switch -c "onboard/$NAME"
+          git add "onboarding/sources/$NAME.yaml"
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git -c user.name="$LOGIN" -c user.email="$LOGIN_ID+$LOGIN@users.noreply.github.com" \
+            commit -m "Onboard $NAME"
+          git push --force origin "onboard/$NAME"
+      - name: Answer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.issue.number }}
+        run: gh issue comment "$NUMBER" --body-file reply.md

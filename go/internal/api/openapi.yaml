@@ -1,0 +1,610 @@
+openapi: 3.1.0
+info:
+  title: Blue Lagoon Catalogue API
+  version: 1.0.0
+  description: Sources, scan results, glossary terms and lineage. Sign in with a token from a trusted
+    identity provider.
+security:
+- federated: []
+paths:
+  /v1/sources:
+    get:
+      summary: 'List: data sources'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      - name: after
+        in: query
+        description: The `next` value from the previous page
+        schema:
+          type: string
+      responses:
+        '200':
+          description: One page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Record'
+                  next:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /v1/sources/{name}:
+    parameters:
+    - name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Read one data source
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Record'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+    put:
+      summary: 'Create or replace a data source (role: steward)'
+      parameters:
+      - name: If-Match
+        in: header
+        description: Only save if this is still the current version
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Source'
+      responses:
+        '200':
+          description: Saved
+        '412':
+          $ref: '#/components/responses/Refused'
+        '422':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+    delete:
+      summary: 'Delete a data source (role: steward)'
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /v1/terms:
+    get:
+      summary: 'List: glossary terms'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      - name: after
+        in: query
+        description: The `next` value from the previous page
+        schema:
+          type: string
+      responses:
+        '200':
+          description: One page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Record'
+                  next:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /v1/terms/{name}:
+    parameters:
+    - name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Read one glossary term
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Record'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+    put:
+      summary: 'Create or replace a glossary term (role: steward)'
+      parameters:
+      - name: If-Match
+        in: header
+        description: Only save if this is still the current version
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Term'
+      responses:
+        '200':
+          description: Saved
+        '412':
+          $ref: '#/components/responses/Refused'
+        '422':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+    delete:
+      summary: 'Delete a glossary term (role: steward)'
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /v1/catalogs:
+    get:
+      summary: 'List: scan results'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      - name: after
+        in: query
+        description: The `next` value from the previous page
+        schema:
+          type: string
+      responses:
+        '200':
+          description: One page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Record'
+                  next:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /v1/catalogs/{name}:
+    parameters:
+    - name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Read one scan result
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Record'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+    put:
+      summary: 'Create or replace a scan result (role: scanner)'
+      parameters:
+      - name: If-Match
+        in: header
+        description: Only save if this is still the current version
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Catalog'
+      responses:
+        '200':
+          description: Saved
+        '412':
+          $ref: '#/components/responses/Refused'
+        '422':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+    delete:
+      summary: 'Delete a scan result (role: scanner)'
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /v1/lineage:
+    get:
+      summary: 'List: pipeline''s lineages'
+      parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      - name: after
+        in: query
+        description: The `next` value from the previous page
+        schema:
+          type: string
+      responses:
+        '200':
+          description: One page
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Record'
+                  next:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /v1/lineage/{name}:
+    parameters:
+    - name: name
+      in: path
+      required: true
+      schema:
+        type: string
+    get:
+      summary: Read one pipeline's lineage
+      responses:
+        '200':
+          description: Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Record'
+        '404':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+    put:
+      summary: 'Create or replace a pipeline''s lineage (role: scanner)'
+      parameters:
+      - name: If-Match
+        in: header
+        description: Only save if this is still the current version
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Lineage'
+      responses:
+        '200':
+          description: Saved
+        '412':
+          $ref: '#/components/responses/Refused'
+        '422':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+    delete:
+      summary: 'Delete a pipeline''s lineage (role: scanner)'
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /v1/columns:
+    get:
+      summary: Search every scanned column
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: label
+        in: query
+        schema:
+          type: string
+      - name: sensitivity
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 500
+          default: 100
+      - name: after
+        in: query
+        description: The `next` value from the previous page
+        schema:
+          type: string
+      responses:
+        '200':
+          description: One page
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /v1/changes:
+    get:
+      summary: Differences found between scans, newest first
+      responses:
+        '200':
+          description: Changes
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /v1/audit:
+    get:
+      summary: 'Who changed what, newest first (role: steward)'
+      responses:
+        '200':
+          description: Audit entries
+        '401':
+          $ref: '#/components/responses/Refused'
+        '403':
+          $ref: '#/components/responses/Refused'
+  /healthz:
+    get:
+      summary: Is the process alive?
+      security: []
+      responses:
+        '200':
+          description: OK
+  /readyz:
+    get:
+      summary: Can it reach the database?
+      security: []
+      responses:
+        '200':
+          description: OK
+  /metrics:
+    get:
+      summary: Prometheus metrics
+      security: []
+      responses:
+        '200':
+          description: OK
+  /openapi.yaml:
+    get:
+      summary: This document
+      security: []
+      responses:
+        '200':
+          description: OK
+components:
+  securitySchemes:
+    federated:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Refused:
+      description: The request was refused
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+  schemas:
+    Record:
+      type: object
+      properties:
+        name:
+          type: string
+        version:
+          type: integer
+        updated_at:
+          type: string
+          format: date-time
+        body:
+          type: object
+    Source:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - owner
+      - domain
+      - type
+      - settings
+      properties:
+        name:
+          type: string
+        owner:
+          type: string
+          format: email
+        domain:
+          type: string
+        type:
+          enum:
+          - sqlite
+          - csv
+          - postgres
+          - databricks
+          - azureblob
+        description:
+          type: string
+        settings:
+          type: object
+          additionalProperties:
+            type: string
+    Term:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - definition
+      properties:
+        name:
+          type: string
+        definition:
+          type: string
+        broader:
+          type: string
+    Column:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - data_type
+      - sensitivity
+      - status
+      properties:
+        name:
+          type: string
+        data_type:
+          type: string
+        nullable:
+          type: boolean
+        label:
+          type:
+          - string
+          - 'null'
+        sensitivity:
+          enum:
+          - Internal
+          - Confidential
+          - Restricted
+        score:
+          type: number
+        status:
+          enum:
+          - none
+          - review
+          - tagged
+          - decided
+        evidence:
+          type: array
+          items:
+            type: string
+    Catalog:
+      type: object
+      additionalProperties: false
+      required:
+      - tables
+      properties:
+        tables:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              name:
+                type: string
+              row_count:
+                type: integer
+              columns:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Column'
+    Lineage:
+      type: object
+      additionalProperties: false
+      required:
+      - edges
+      properties:
+        edges:
+          type: array
+          items:
+            type: object
+            required:
+            - from
+            - to
+            properties:
+              from:
+                type: string
+              to:
+                type: string

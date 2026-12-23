@@ -1,0 +1,35 @@
+# A small database for the lab. Its data goes away with the cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: lagoon
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: lagoon-secrets, key: admin-password } }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: [pg_isready, -U, postgres, -h, 127.0.0.1] }
+            periodSeconds: 3
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres, namespace: lagoon }
+spec:
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]

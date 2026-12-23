@@ -1,0 +1,36 @@
+@prefix : <https://github.com/jamierowe15/blue-lagoon-metadata-lab/ontology#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# What kinds of things exist, and how they relate. Standard vocabularies are
+# reused where they fit: DCAT for datasets, SKOS for terms, PROV for lineage.
+
+<https://github.com/jamierowe15/blue-lagoon-metadata-lab/ontology> a owl:Ontology ;
+    rdfs:label "Blue Lagoon metadata ontology" .
+
+:DataSource a owl:Class ; rdfs:subClassOf dcat:Catalog ;
+    rdfs:comment "A system that holds data and has one accountable owner." .
+:Table a owl:Class ; rdfs:subClassOf dcat:Dataset ;
+    rdfs:comment "Rows that share the same columns." .
+:Column a owl:Class ; rdfs:subClassOf prov:Entity ;
+    rdfs:comment "One field in a table." .
+:BusinessTerm a owl:Class ; rdfs:subClassOf skos:Concept ;
+    rdfs:comment "A word the business uses, with an agreed definition." .
+:Sensitivity a owl:Class ; owl:oneOf ( :Internal :Confidential :Restricted ) .
+
+:Internal a :Sensitivity ; :rank 1 .
+:Confidential a :Sensitivity ; :rank 2 .
+:Restricted a :Sensitivity ; :rank 3 .
+
+:hasTable a owl:ObjectProperty ; rdfs:domain :DataSource ; rdfs:range :Table .
+:hasColumn a owl:ObjectProperty ; rdfs:domain :Table ; rdfs:range :Column .
+:means a owl:ObjectProperty ; rdfs:domain :Column ; rdfs:range :BusinessTerm ;
+    rdfs:comment "Links a technical column to what it means to the business." .
+:sensitivity a owl:ObjectProperty ; rdfs:domain :Column ; rdfs:range :Sensitivity .
+:owner a owl:DatatypeProperty ; rdfs:domain :DataSource .
+:domain a owl:DatatypeProperty ; rdfs:domain :DataSource .
+:status a owl:DatatypeProperty ; rdfs:domain :Column .
+:rank a owl:DatatypeProperty ; rdfs:domain :Sensitivity .

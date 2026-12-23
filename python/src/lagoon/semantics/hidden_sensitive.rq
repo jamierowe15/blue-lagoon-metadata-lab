@@ -1,0 +1,10 @@
+# Which columns look harmless but were built from more sensitive data?
+# The classifier cannot see this from names or values. Lineage can.
+PREFIX : <https://github.com/jamierowe15/blue-lagoon-metadata-lab/ontology#>
+PREFIX prov: <http://www.w3.org/ns/prov#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT DISTINCT ?column ?origin ?term WHERE {
+  ?c prov:wasDerivedFrom+ ?o ; :sensitivity/:rank ?now ; :status ?status ; rdfs:label ?column .
+  ?o :sensitivity/:rank ?before ; rdfs:label ?origin ; :means/rdfs:label ?term .
+  FILTER (?before > ?now && ?status != "decided")
+} ORDER BY ?column ?origin

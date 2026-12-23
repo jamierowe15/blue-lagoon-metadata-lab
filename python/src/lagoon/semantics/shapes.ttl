@@ -1,0 +1,23 @@
+@prefix : <https://github.com/jamierowe15/blue-lagoon-metadata-lab/ontology#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+# Governance standards, written as rules the graph must pass.
+
+:SourceShape a sh:NodeShape ; sh:targetClass :DataSource ;
+    sh:property [ sh:path :owner ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "@" ;
+                  sh:message "Every source needs exactly one owner." ] .
+
+:ColumnShape a sh:NodeShape ; sh:targetClass :Column ;
+    sh:property [ sh:path :sensitivity ; sh:minCount 1 ; sh:maxCount 1 ; sh:class :Sensitivity ;
+                  sh:message "Every column needs exactly one sensitivity." ] .
+
+:RestrictedShape a sh:NodeShape ;
+    sh:targetSubjectsOf :sensitivity ;
+    sh:or ( [ sh:not [ sh:property [ sh:path :sensitivity ; sh:hasValue :Restricted ] ] ]
+            [ sh:property [ sh:path :means ; sh:minCount 1 ] ] ) ;
+    sh:message "A restricted column must be linked to a business term." .
+
+:TermShape a sh:NodeShape ; sh:targetClass :BusinessTerm ;
+    sh:property [ sh:path skos:definition ; sh:minCount 1 ;
+                  sh:message "Every term in use needs a definition in the glossary." ] .

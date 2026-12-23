@@ -1,0 +1,26 @@
+groups:
+  - name: blue-lagoon
+    rules:
+      - alert: SourceNotScanned
+        expr: time() - lagoon_last_scan_timestamp_seconds > 7200
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.source }} has not been scanned for over two hours"
+          runbook: docs/runbook.md#a-source-is-not-being-scanned
+      - alert: ManyRefusedRequests
+        expr: rate(lagoon_refused_requests_total[5m]) > 0.2
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: Many requests are being refused
+          runbook: docs/runbook.md#many-requests-are-refused
+      - alert: ApiErrors
+        expr: |
+          sum(rate(lagoon_http_requests_total{code=~"5.."}[5m]))
+            / sum(rate(lagoon_http_requests_total[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: More than 5% of API requests are failing
+          runbook: docs/runbook.md#the-api-returns-errors

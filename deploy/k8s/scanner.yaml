@@ -1,0 +1,64 @@
+# Two identities with different jobs. Neither has any Kubernetes permissions.
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: lagoon-scanner, namespace: lagoon }
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: lagoon-steward, namespace: lagoon }
+automountServiceAccountToken: false
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: lagoon-scan
+  namespace: lagoon
+spec:
+  schedule: "17 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 600
+      template:
+        metadata: { labels: { app: lagoon-scanner } }
+        spec:
+          serviceAccountName: lagoon-scanner
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: scan
+              image: lagoon-scanner:lab
+              imagePullPolicy: Never
+              args: [scan]
+              env:
+                - { name: LAGOON_URL, value: "https://lagoon-api:8443" }
+                - { name: LAGOON_CA_FILE, value: /ca/ca.crt }
+                - { name: LAGOON_TOKEN_FILE, value: /identity/token }
+                - { name: PYTHONDONTWRITEBYTECODE, value: "1" }
+                - name: KINGSTON_PAYMENTS_DSN
+                  valueFrom: { secretKeyRef: { name: lagoon-secrets, key: reader-dsn } }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
+              resources:
+                requests: { cpu: 50m, memory: 128Mi }
+                limits: { memory: 512Mi }
+              volumeMounts:
+                - { name: identity, mountPath: /identity, readOnly: true }
+                - { name: ca, mountPath: /ca, readOnly: true }
+          volumes:
+            # A short-lived token that only our API accepts. No stored password.
+            - name: identity
+              projected:
+                sources:
+                  - serviceAccountToken: { audience: blue-lagoon, expirationSeconds: 600, path: token }
+            - name: ca
+              configMap:
+                name: lagoon-config
+                items: [{ key: ca.crt, path: ca.crt }]

@@ -1,0 +1,11 @@
+# Where is personal information, whatever it is called?
+# "Email" sits under "Contact Detail", which sits under "Personal Information".
+# skos:broader* follows that chain, however long it is.
+PREFIX : <https://github.com/jamierowe15/blue-lagoon-metadata-lab/ontology#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?column ?term WHERE {
+  ?wider skos:prefLabel "Personal Information" .
+  ?meaning skos:broader* ?wider ; skos:prefLabel ?term .
+  ?c :means ?meaning ; rdfs:label ?column .
+} ORDER BY ?column

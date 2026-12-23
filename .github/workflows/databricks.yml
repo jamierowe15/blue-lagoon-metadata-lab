@@ -1,0 +1,30 @@
+# Scans the sample tables in a real Databricks workspace. Setup: docs/cloud.md
+name: databricks
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_WAREHOUSE_ID: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - name: Check the setup was done
+        run: |
+          test -n "$DATABRICKS_TOKEN" || { echo "::error::Follow docs/cloud.md first"; exit 1; }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ./python
+      - name: Scan Unity Catalog
+        shell: bash
+        run: |
+          lagoon try onboarding/cloud/portland-lakehouse.yaml | tee result.txt
+          grep -q 'portland-lakehouse\.customer\.c_phone' result.txt

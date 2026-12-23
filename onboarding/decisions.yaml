@@ -1,0 +1,7 @@
+# Columns the classifier could not settle. Someone else must approve each one.
+- column: mandeville-clinic.patients.email_opt_in
+  label: null
+  reason: Holds 0 or 1 for marketing consent, not an email address
+  decided_by: clinic-data@example.com
+  approved_by: privacy@example.com
+  change: CHG-0001

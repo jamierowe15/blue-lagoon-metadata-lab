@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lagoon-api
+  namespace: lagoon
+spec:
+  replicas: 2
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector: { matchLabels: { app: lagoon-api } }
+  template:
+    metadata: { labels: { app: lagoon-api } }
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: api
+          image: lagoon-api:lab
+          imagePullPolicy: Never
+          env:
+            - { name: LAGOON_ACCESS_FILE, value: /config/access.json }
+            - { name: LAGOON_TLS_CERT, value: /tls/tls.crt }
+            - { name: LAGOON_TLS_KEY, value: /tls/tls.key }
+            # Keep answering while Kubernetes stops sending new requests here.
+            - { name: LAGOON_DRAIN, value: 5s }
+            - name: LAGOON_ISSUER
+              valueFrom: { configMapKeyRef: { name: lagoon-config, key: issuer } }
+            - name: LAGOON_DB_DSN
+              valueFrom: { secretKeyRef: { name: lagoon-secrets, key: api-dsn } }
+          ports: [{ containerPort: 8443 }]
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8443, scheme: HTTPS }
+            periodSeconds: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8443, scheme: HTTPS }
+            # The API waits up to a minute for its database when it starts.
+            initialDelaySeconds: 70
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { memory: 256Mi }
+          volumeMounts:
+            - { name: config, mountPath: /config, readOnly: true }
+            - { name: tls, mountPath: /tls, readOnly: true }
+      volumes:
+        - name: config
+          configMap: { name: lagoon-config }
+        - name: tls
+          secret: { secretName: lagoon-tls }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: lagoon-api, namespace: lagoon }
+spec:
+  selector: { app: lagoon-api }
+  ports: [{ port: 8443 }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: lagoon-api, namespace: lagoon }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: lagoon-api } }

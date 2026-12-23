@@ -1,0 +1,22 @@
+{
+  "issuers": [
+    {
+      "name": "kubernetes",
+      "issuer": "${LAGOON_ISSUER}",
+      "audience": "blue-lagoon",
+      "jwks_file": "/config/jwks.json"
+    }
+  ],
+  "rules": [
+    {
+      "role": "scanner",
+      "issuer": "kubernetes",
+      "claims": { "sub": "system:serviceaccount:lagoon:lagoon-scanner" }
+    },
+    {
+      "role": "steward",
+      "issuer": "kubernetes",
+      "claims": { "sub": "system:serviceaccount:lagoon:lagoon-steward" }
+    }
+  ]
+}

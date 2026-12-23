@@ -1,0 +1,7 @@
+name: falmouth-orders
+owner: orders-data@example.com
+domain: Sales
+type: csv
+description: Daily order exports, one CSV file per table
+settings:
+  location: data/falmouth_orders

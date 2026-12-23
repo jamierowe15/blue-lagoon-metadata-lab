@@ -1,0 +1,7 @@
+*
+!bin/lagoon-api
+!python/
+!onboarding/
+**/__pycache__
+**/*.egg-info
+**/*.tfstate*

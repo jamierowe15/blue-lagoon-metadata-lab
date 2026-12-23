@@ -1,0 +1,38 @@
+name: Onboard a data source
+description: Add your data to the catalogue. No code needed.
+title: "[onboard] "
+body:
+  - type: input
+    attributes:
+      label: Source name
+      description: Lowercase letters, digits and dashes
+      placeholder: montego-bookings
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: Owner
+      description: The email address of the team that is accountable for this data
+      placeholder: bookings-data@example.com
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: Domain
+      description: The part of the business it belongs to
+      placeholder: Travel
+    validations: { required: true }
+  - type: dropdown
+    attributes:
+      label: Type
+      options: [csv, sqlite, postgres, databricks, azureblob]
+    validations: { required: true }
+  - type: textarea
+    attributes:
+      label: Settings
+      description: |
+        One "field: value" per line. csv and sqlite need "location". postgres needs "dsn_env".
+        Never paste a password. Settings that end in _env hold the name of a variable.
+      placeholder: "location: samples/montego-bookings"
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: Description

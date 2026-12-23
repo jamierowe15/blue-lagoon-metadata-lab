@@ -1,0 +1,51 @@
+# How the classifier decides. Points for a matching column name plus points
+# for matching values. Change the numbers here, not in the code.
+#   tag_at:    score needed to apply the label automatically
+#   review_at: score needed to ask a person to check
+tag_at: 0.6
+review_at: 0.4
+# Share of sampled values that must pass before the value points count.
+value_match_ratio: 0.8
+
+rules:
+  - label: Email
+    sensitivity: Confidential
+    names: [email, e_mail]
+    name_points: 0.4
+    value_check: email
+    value_points: 0.6
+
+  - label: Phone
+    sensitivity: Confidential
+    names: [phone, mobile, tel]
+    name_points: 0.4
+    value_check: phone
+    value_points: 0.6
+
+  - label: Social Insurance Number
+    sensitivity: Restricted
+    names: [sin, social_insurance]
+    name_points: 0.4
+    value_check: sin
+    value_points: 0.6
+
+  - label: Payment Card
+    sensitivity: Restricted
+    names: [card_number, card_no, pan]
+    name_points: 0.4
+    value_check: card
+    value_points: 0.6
+
+  # A date alone proves nothing, so the value is worth little here.
+  - label: Date of Birth
+    sensitivity: Confidential
+    names: [dob, birth, birth_date, date_of_birth]
+    name_points: 0.5
+    value_check: date
+    value_points: 0.2
+
+  # No reliable value test for names, so the column name decides alone.
+  - label: Person Name
+    sensitivity: Confidential
+    names: [first_name, last_name, full_name, patient_name, surname]
+    name_points: 0.6

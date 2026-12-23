@@ -1,0 +1,7 @@
+name: mandeville-clinic
+owner: clinic-data@example.com
+domain: Health
+type: sqlite
+description: Patient bookings for a small clinic
+settings:
+  location: data/mandeville_clinic.db

@@ -1,0 +1,61 @@
+# Creates real Azure storage, scans it, and deletes it. Setup: docs/cloud.md
+name: azure
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency: azure
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_DEPLOY_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_suffix: ${{ github.run_id }}
+      TF_VAR_resource_group: ${{ vars.AZURE_RESOURCE_GROUP }}
+    steps:
+      - name: Check the setup was done
+        run: |
+          test -n "$ARM_CLIENT_ID" || { echo "::error::Follow docs/cloud.md first"; exit 1; }
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
+      - run: pip install "./python[azure]"
+      - name: Create the storage
+        working-directory: deploy/azure
+        run: |
+          terraform init -input=false
+          terraform apply -auto-approve -input=false
+          echo "LAGOON_STORAGE_ACCOUNT=$(terraform output -raw account)" >> "$GITHUB_ENV"
+      - name: Sign in as the scanner, which can only read
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_SCAN_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Scan it
+        shell: bash
+        run: |
+          lagoon try onboarding/cloud/negril-exports.yaml | tee result.txt
+          grep -Eq '^tagged +Email +negril-exports\.orders\.customer_email$' result.txt
+      - name: Prove the scanner cannot write
+        run: |
+          if az storage blob upload --auth-mode login --account-name "$LAGOON_STORAGE_ACCOUNT" \
+              --container-name exports --name intruder.csv --file samples/exports/orders.csv; then
+            echo "::error::the scanner was able to write"; exit 1
+          fi
+      - name: Delete everything
+        if: always()
+        working-directory: deploy/azure
+        run: terraform destroy -auto-approve -input=false
