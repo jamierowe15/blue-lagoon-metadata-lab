@@ -1,54 +1,86 @@
-# Blue Lagoon Metadata Lab
+<p align="center">
+  <a href="https://jamierowe15.github.io/blue-lagoon-metadata-lab/"><img src="docs/assets/banner.svg" width="100%" alt="Blue Lagoon. Find the sensitive data that does not look sensitive. A line on a depth chart traces a column called audience_key back to customerEmail."></a>
+</p>
 
-[![lab](https://github.com/jamierowe15/blue-lagoon-metadata-lab/actions/workflows/lab.yml/badge.svg)](https://github.com/jamierowe15/blue-lagoon-metadata-lab/actions/workflows/lab.yml)
-![Go](https://img.shields.io/badge/Go-API%20%2B%20Terraform%20provider-00ADD8)
-![Python](https://img.shields.io/badge/Python-scanner%20%2B%20SDK-3776AB)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+<p align="center">
+  <a href="https://github.com/jamierowe15/blue-lagoon-metadata-lab/actions/workflows/lab.yml"><img alt="Lab status" src="https://img.shields.io/github/actions/workflow/status/jamierowe15/blue-lagoon-metadata-lab/lab.yml?branch=main&style=for-the-badge&label=lab&labelColor=07324A&color=1B93A8"></a>
+  <img alt="Go" src="https://img.shields.io/badge/Go-07324A?style=for-the-badge&logo=go&logoColor=white">
+  <img alt="Python" src="https://img.shields.io/badge/Python-0B4C69?style=for-the-badge&logo=python&logoColor=white">
+  <img alt="Terraform" src="https://img.shields.io/badge/Terraform-136F8C?style=for-the-badge&logo=terraform&logoColor=white">
+  <img alt="Kubernetes" src="https://img.shields.io/badge/Kubernetes-1B93A8?style=for-the-badge&logo=kubernetes&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-0B4C69?style=for-the-badge&logo=postgresql&logoColor=white">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-A3125C?style=for-the-badge&labelColor=07324A"></a>
+</p>
 
-A platform that finds out what data an organization has, what it means, where it came from and how sensitive it is. Data owners add their own sources by filling in a form. Everything after that is automatic.
+<h3 align="center"><a href="https://jamierowe15.github.io/blue-lagoon-metadata-lab/">Explore the live map</a></h3>
 
-Named after the Blue Lagoon in Portland, Jamaica, which is much deeper than it looks.
+Most tools find sensitive data by its name or its shape. That works until someone renames it, scrambles it or mixes it into a sentence.
 
-**See it work:** open the [latest run](https://github.com/jamierowe15/blue-lagoon-metadata-lab/actions/workflows/lab.yml) and scroll to the checklist. It is built from checks that ran, not written by hand. All data is invented.
+Blue Lagoon also reads the SQL that moves data around, so it can follow a customer's email into a table where nothing is called "email" anymore. It is named after the Blue Lagoon in Portland, Jamaica, which is much deeper than it looks.
 
-## What it catches
+## What the scan missed
 
-A marketing table has a column called `greeting`. Its name says nothing, and its values look like ordinary text. The classifier passes it as harmless.
+<img src="docs/assets/trace.svg" width="100%" alt="The greeting column was built from last_name. The audience_key column goes back to customerEmail through contact_key.">
 
-The knowledge graph disagrees. It reads the pipeline SQL and sees that `greeting` was built from a customer's last name, two steps back. It also finds `audience_key`, which is an email address in disguise.
+`greeting` holds text like "Hi Campbell". `audience_key` holds a scrambled code. The scan passes both as harmless. The knowledge graph traces them back to a name and an email address, two steps upstream.
 
-```
-hidden: kingston-payments.campaign_audience.audience_key was built from falmouth-orders.orders.customerEmail (Email)
-hidden: kingston-payments.campaign_audience.greeting was built from kingston-payments.accounts.last_name (Person Name)
-```
+Try it on the [live map](https://jamierowe15.github.io/blue-lagoon-metadata-lab/): select any column to see where it came from and what depends on it. The map is rebuilt from real results after every successful run.
+
+<a href="https://jamierowe15.github.io/blue-lagoon-metadata-lab/"><img src="docs/assets/map.png" width="100%" alt="The live map, showing seven tables at three depths with the hidden columns traced to their origins"></a>
+
+## What it does
+
+<table>
+<tr>
+<td width="33%" valign="top"><img src="docs/assets/icon-scan.svg" width="44" alt=""><br><b>Scans</b><br>Reads PostgreSQL, SQLite and CSV, with connectors for Databricks and Azure. It samples values to classify them, then forgets them.</td>
+<td width="33%" valign="top"><img src="docs/assets/icon-trace.svg" width="44" alt=""><br><b>Traces</b><br>Reads pipeline SQL to link each column to the ones it was built from, even across systems.</td>
+<td width="33%" valign="top"><img src="docs/assets/icon-graph.svg" width="44" alt=""><br><b>Understands</b><br>An ontology knows that an email is a contact detail, and that a contact detail is personal information.</td>
+</tr>
+<tr>
+<td valign="top"><img src="docs/assets/icon-onboard.svg" width="44" alt=""><br><b>Onboards</b><br>Data owners fill in a form. A custom Terraform provider does the rest, and repairs changes made by hand.</td>
+<td valign="top"><img src="docs/assets/icon-access.svg" width="44" alt=""><br><b>Protects</b><br>No passwords to share. GitHub and Kubernetes prove who is calling with short-lived tokens.</td>
+<td valign="top"><img src="docs/assets/icon-watch.svg" width="44" alt=""><br><b>Watches</b><br>Notices when a table changes, records who did what, and raises alerts that have tests of their own.</td>
+</tr>
+</table>
 
 ## How it fits together
 
-```mermaid
-flowchart LR
-  F[Form or YAML file<br/>from a data owner] --> T[Terraform<br/>custom provider, Go]
-  T --> A[Catalogue API<br/>Go + PostgreSQL]
-  S[Scanner<br/>Python] --> A
-  D[(PostgreSQL, SQLite, CSV<br/>Databricks, Azure Storage)] --> S
-  P[Pipeline SQL] --> L[Lineage] --> A
-  A --> G[Knowledge graph<br/>ontology + rules]
-  I[GitHub or Kubernetes<br/>identity] -. short-lived tokens .-> A
-```
+<img src="docs/assets/architecture.svg" width="100%" alt="Owners describe a source, Terraform registers it with the catalogue API, and the scanner sends metadata there. Lineage comes from pipeline SQL. The knowledge graph is built from the catalogue. Every caller has a signed identity.">
 
 | Folder | What is inside |
 |---|---|
-| `onboarding/` | What data owners edit: sources, glossary, decisions, access rules |
-| `go/` | Catalogue API, Go client, Terraform provider |
-| `python/` | Scanner, connectors, SDK, lineage, knowledge graph |
-| `pipelines/` | The SQL that lineage is read from |
-| `deploy/` | Containers, Kubernetes, Azure, alerts |
-| `scripts/` | The end-to-end checks and the checklist |
+| [`onboarding/`](onboarding) | What data owners edit: sources, glossary, decisions, access rules |
+| [`go/`](go) | Catalogue API, Go client, Terraform provider |
+| [`python/`](python) | Scanner, connectors, SDK, lineage, knowledge graph |
+| [`pipelines/`](pipelines) | The SQL that lineage is read from |
+| [`deploy/`](deploy) | Containers, Kubernetes, Azure, alerts |
+| [`scripts/`](scripts) | The end-to-end checks and the checklist |
+| [`site/`](site) | The live map |
 
-## Try it
+## Proof, not promises
 
-**Add a source.** Open an issue with the *Onboard a data source* form. A workflow checks it, explains anything that is wrong, and prepares a branch. When the pull request is merged, Terraform registers the source and the next scan reads it.
+Every push builds the whole platform on GitHub, attacks its sign-in, breaks things on purpose and records what happened. The checklist is made from those records, so an item only passes if its check really ran. Open the [latest run](https://github.com/jamierowe15/blue-lagoon-metadata-lab/actions/workflows/lab.yml) and scroll down to read it.
 
-**Use the SDK.**
+| Check | What must happen |
+|---|---|
+| Forged and misdirected tokens | Refused |
+| A source deleted by hand | Terraform notices and puts it back |
+| 1,000 small sources, 10 of them broken | The other 990 are scanned and saved |
+| Every copy of the API replaced on Kubernetes | No failed calls |
+| Sampled values in the catalogue | None |
+
+## Try it yourself
+
+<details>
+<summary><b>Add a data source with a form</b></summary>
+<br>
+
+Open an issue with the *Onboard a data source* form. A workflow checks it, explains anything that is wrong, and prepares a branch. When the pull request is merged, Terraform registers the source and the next scan reads it.
+</details>
+
+<details>
+<summary><b>Use the Python SDK</b></summary>
+<br>
 
 ```python
 from lagoon.sdk import LagoonClient
@@ -56,16 +88,32 @@ from lagoon.sdk import LagoonClient
 for column in LagoonClient.from_env().columns(sensitivity="Restricted"):
     print(column["path"])
 ```
+</details>
 
-**Run everything.** Go to Actions, choose *lab*, then *Run workflow*. Nothing needs to be installed.
+<details>
+<summary><b>Run the whole platform</b></summary>
+<br>
+
+Fork the repo, go to Actions, choose *lab*, then *Run workflow*. Nothing needs to be installed.
+</details>
+
+<details>
+<summary><b>Scan real cloud accounts</b></summary>
+<br>
+
+Azure and Databricks need an account, so they have their own workflows. Setup is in [docs/cloud.md](docs/cloud.md).
+</details>
 
 ## Limits
 
-- Classification is measured on a small set of invented columns. Real data would be messier.
+- All data is invented, and classification is measured on a small set of columns. Real data would be messier.
 - The scanner samples the first 50 rows, so it can miss rare values.
-- The 1,000-source test uses tiny databases on one machine. It proves failures are contained and nothing is lost. It does not prove performance on large systems.
+- The 1,000-source test uses tiny databases on one machine. It shows that failures are contained, not how fast large systems would be.
 - Lineage reads `CREATE TABLE ... AS SELECT` only.
 - The Collibra export follows the documented import layout, but has not been loaded into a real Collibra.
-- Azure and Databricks scans need a cloud account, so they run separately. See [docs/cloud.md](docs/cloud.md).
 
-More: [design decisions](docs/decisions.md) | [runbook](docs/runbook.md) | [contributing](CONTRIBUTING.md)
+## Read more
+
+[Design decisions](docs/decisions.md) explains each choice and what it costs. The [runbook](docs/runbook.md) covers what to do when something breaks. [Contributing](CONTRIBUTING.md) shows how to make a change.
+
+Released under the [MIT license](LICENSE). Fonts used in the artwork are [credited here](docs/assets/CREDITS.md).

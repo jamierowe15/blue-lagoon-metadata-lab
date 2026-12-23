@@ -10,3 +10,4 @@ __pycache__/
 .terraform/
 *.tfstate*
 .terraform.lock.hcl
+site/data.json

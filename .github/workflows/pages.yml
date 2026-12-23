@@ -1,0 +1,51 @@
+# Publishes the live map from the results of the latest successful lab run.
+name: pages
+on:
+  workflow_run:
+    workflows: [lab]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency: pages
+
+jobs:
+  publish:
+    # Only results from this repo's own main branch are ever published.
+    if: >-
+      vars.LIVE_MAP == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install "rdflib>=7,<8"
+      - uses: actions/download-artifact@v8
+        with:
+          name: results
+          path: out
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Turn the results into map data
+        env:
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: python scripts/site_data.py out site/data.json
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
