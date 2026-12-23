@@ -1,0 +1,7 @@
+name: portland-branch
+owner: branch-data@example.com
+domain: Members
+type: postgres
+description: Member records kept on site, on a database closed to the network
+settings:
+  dsn_env: PORTLAND_BRANCH_DSN

@@ -98,6 +98,13 @@ Fork the repo, go to Actions, choose *lab*, then *Run workflow*. Nothing needs t
 </details>
 
 <details>
+<summary><b>Scan on-site and cloud data together</b></summary>
+<br>
+
+The hybrid run catalogues a database on a personal computer and a file in Azure Storage, and follows an email address from one to the other. See [how it works](docs/hybrid.md) and [the latest result](docs/hybrid-result.md).
+</details>
+
+<details>
 <summary><b>Scan real cloud accounts</b></summary>
 <br>
 

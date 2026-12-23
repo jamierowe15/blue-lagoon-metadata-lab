@@ -1,0 +1,8 @@
+name: negril-exports
+owner: exports-data@example.com
+domain: Sales
+type: azureblob
+description: CSV exports kept in Azure Storage
+settings:
+  account_env: LAGOON_STORAGE_ACCOUNT
+  container: exports
