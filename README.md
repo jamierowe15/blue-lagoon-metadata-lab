@@ -4,11 +4,11 @@
 
 <p align="center">
   <a href="https://github.com/jamierowe15/blue-lagoon-metadata-lab/actions/workflows/lab.yml"><img alt="Lab status" src="https://img.shields.io/github/actions/workflow/status/jamierowe15/blue-lagoon-metadata-lab/lab.yml?branch=main&style=for-the-badge&label=lab&labelColor=07324A&color=1B93A8"></a>
-  <img alt="Go" src="https://img.shields.io/badge/Go-07324A?style=for-the-badge&logo=go&logoColor=white">
-  <img alt="Python" src="https://img.shields.io/badge/Python-0B4C69?style=for-the-badge&logo=python&logoColor=white">
-  <img alt="Terraform" src="https://img.shields.io/badge/Terraform-136F8C?style=for-the-badge&logo=terraform&logoColor=white">
-  <img alt="Kubernetes" src="https://img.shields.io/badge/Kubernetes-1B93A8?style=for-the-badge&logo=kubernetes&logoColor=white">
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-0B4C69?style=for-the-badge&logo=postgresql&logoColor=white">
+  <a href="go"><img alt="Go" src="https://img.shields.io/badge/Go-07324A?style=for-the-badge&logo=go&logoColor=white"></a>
+  <a href="python"><img alt="Python" src="https://img.shields.io/badge/Python-0B4C69?style=for-the-badge&logo=python&logoColor=white"></a>
+  <a href="go/internal/provider"><img alt="Terraform" src="https://img.shields.io/badge/Terraform-136F8C?style=for-the-badge&logo=terraform&logoColor=white"></a>
+  <a href="deploy/k8s"><img alt="Kubernetes" src="https://img.shields.io/badge/Kubernetes-1B93A8?style=for-the-badge&logo=kubernetes&logoColor=white"></a>
+  <a href="go/internal/store"><img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-0B4C69?style=for-the-badge&logo=postgresql&logoColor=white"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-A3125C?style=for-the-badge&labelColor=07324A"></a>
 </p>
 
