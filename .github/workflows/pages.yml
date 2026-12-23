@@ -9,13 +9,11 @@ on:
 permissions:
   contents: read
   actions: read
-  pages: write
-  id-token: write
 
 concurrency: pages
 
 jobs:
-  publish:
+  build:
     # Only results from this repo's own main branch are ever published.
     if: >-
       vars.LIVE_MAP == 'true' &&
@@ -24,9 +22,6 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -43,9 +38,37 @@ jobs:
         env:
           RUN_URL: ${{ github.event.workflow_run.html_url }}
         run: python scripts/site_data.py out site/data.json
-      - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      # GitHub can take a moment to list a new upload. Publishing before it is
+      # listed fails with "No artifacts named github-pages were found".
+      - name: Wait until GitHub lists the upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIST: repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=github-pages
+        run: |
+          for try in $(seq 1 30); do
+            count=$(gh api "$LIST" --jq .total_count || echo 0)
+            echo "Try $try: $count found"
+            if [ "$count" -ge 1 ]; then sleep 5; exit 0; fi
+            sleep 10
+          done
+          echo "::error::GitHub did not list the upload within five minutes"
+          exit 1
+      - uses: actions/configure-pages@v6
       - id: deploy
         uses: actions/deploy-pages@v5
