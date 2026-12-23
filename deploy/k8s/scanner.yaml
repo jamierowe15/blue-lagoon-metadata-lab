@@ -30,6 +30,34 @@ spec:
           securityContext:
             runAsNonRoot: true
             seccompProfile: { type: RuntimeDefault }
+          initContainers:
+            # A new pod can start before its network rules are in place, and is
+            # refused until they are. Wait for both services, for up to a minute.
+            - name: wait-for-network
+              image: lagoon-scanner:lab
+              imagePullPolicy: Never
+              command:
+                - python
+                - -c
+                - |
+                  import socket, sys, time
+                  end = time.monotonic() + 60
+                  for address in (("lagoon-api", 8443), ("postgres", 5432)):
+                      while True:
+                          try:
+                              socket.create_connection(address, 2).close()
+                              break
+                          except OSError as problem:
+                              if time.monotonic() > end:
+                                  sys.exit(f"{address[0]} cannot be reached: {problem}")
+                              time.sleep(0.5)
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
+              resources:
+                requests: { cpu: 50m, memory: 32Mi }
+                limits: { memory: 128Mi }
           containers:
             - name: scan
               image: lagoon-scanner:lab

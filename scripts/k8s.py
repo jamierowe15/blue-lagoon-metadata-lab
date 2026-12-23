@@ -99,8 +99,10 @@ def main() -> int:
 
         api = {"LAGOON_URL": "https://localhost:18443", "LAGOON_CA_FILE": str(work / "ca.crt")}
         source = "onboarding/sources/kingston-payments.yaml"
+        # A refused call can cut the tunnel, so each call gets its own.
         with forward("service/lagoon-api", 18443, 8443):
             refused = python("-m", "lagoon.cli", "register", source, **api, LAGOON_TOKEN=token("lagoon-scanner"))
+        with forward("service/lagoon-api", 18443, 8443):
             allowed = python("-m", "lagoon.cli", "register", source, **api, LAGOON_TOKEN=token("lagoon-steward"))
         check("k8s-roles", "403" in refused.stderr and allowed.returncode == 0,
               "the scanner cannot onboard sources, the steward can")
