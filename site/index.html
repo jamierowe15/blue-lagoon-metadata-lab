@@ -31,19 +31,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--mag);outline-offset:2px;box-shadow:0 0 0 2px #fff}
 #map{position:relative;padding:0 clamp(1rem,5vw,4rem) 9rem}
 #threads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
-#threads path{fill:none;stroke:url(#water);stroke-width:2.2;transition:stroke-opacity .25s}
+#threads path{fill:none;stroke:url(#water);stroke-width:2.5;transition:stroke-opacity .25s}
 #threads path.halo{stroke:none}
-.busy #threads path{stroke-opacity:.28}
+.busy #threads path{stroke-opacity:.35}
 .busy #threads path.on{stroke:var(--mag);stroke-opacity:1;stroke-width:4;paint-order:stroke}
 .busy #threads path.halo{stroke:#fff;stroke-opacity:0;stroke-width:8}
 .busy #threads path.halo.on{stroke:#fff;stroke-opacity:.95;stroke-width:8}
 .level{padding-top:clamp(3rem,7vw,5.5rem)}
 .level h2{font:italic 400 1.75rem/1.2 Chart,serif;margin:0 0 1rem}
 .level.dark h2{color:#fff}
-.tables{display:flex;flex-wrap:wrap;gap:1.25rem;align-items:flex-start}
+.tables{display:flex;flex-wrap:wrap;gap:1.25rem 2.25rem;align-items:flex-start}
 .level.dark .tables{justify-content:center}
 .level h2{position:relative;z-index:1}
-.table{background:#f3fafa;border-radius:20px;box-shadow:0 6px 20px #07324a26;padding:1rem .7rem .7rem;flex:1 1 13rem;max-width:17rem;position:relative;z-index:1}
+.table{background:#f3fafa;border-radius:20px;box-shadow:0 6px 20px #07324a26;padding:1rem .7rem .7rem;flex:1 1 11.5rem;max-width:17rem;position:relative;z-index:1}
 .table h3{font-size:1.1rem;line-height:1.25;margin:0 .5rem;overflow-wrap:anywhere}
 .table p{margin:0 .5rem .5rem;font-size:.9rem;color:#3f6b7c}
 .table ul{list-style:none;margin:0;padding:0}
@@ -103,20 +103,31 @@ function draw(){
   // Lines are dark in shallow water and light in deep water, at the same depths as the background.
   const sea=$("main").getBoundingClientRect(),water=document.createElementNS(NS,"linearGradient");
   for(const [k,v] of Object.entries({id:"water",gradientUnits:"userSpaceOnUse",x1:0,x2:0,y1:sea.top-box.top,y2:sea.bottom-box.top}))water.setAttribute(k,v);
-  for(const [at,color,opacity] of [[.42,"#0b3a50",.3],[.45,"#9ed8de",.65],[.62,"#aee6ea",.85]]){const stop=document.createElementNS(NS,"stop");
+  for(const [at,color,opacity] of [[.4,"#0b4c69",.8],[.45,"#c4eef0",.75],[.62,"#aee6ea",.85]]){const stop=document.createElementNS(NS,"stop");
     stop.setAttribute("offset",at);stop.setAttribute("stop-color",color);stop.setAttribute("stop-opacity",opacity);water.append(stop)}
   svg.append(water);
-  for(const pass of ["halo",""])for(const c of data.columns)for(const f of c.from){
+  const GAP=36,rect=e=>e.getBoundingClientRect(),routes=[],lanes={};
+  for(const c of data.columns)for(const f of c.from){
     if(!buttons[f])continue;
-    // Lines leave and enter at the side of a row, so they run around tables, not over them.
-    const row=buttons[f].getBoundingClientRect(),to=buttons[c.path].getBoundingClientRect();
-    const A=buttons[f].closest(".table").getBoundingClientRect(),B=buttons[c.path].closest(".table").getBoundingClientRect();
-    const y1=row.top+row.height/2-box.top,y2=to.top+to.height/2-box.top,shift=B.left+B.width/2-A.left-A.width/2;
-    const same=Math.abs(shift)<A.width/2,flip=(c.name.length%2)*2-1,out=same?flip:Math.sign(shift),into=same?flip:-out;
-    const x1=(out>0?A.right:A.left)-box.left,x2=(into>0?B.right:B.left)-box.left,g=Math.min(110,innerWidth*.09,same?70:110);
-    const d=same?`M${x1} ${y1}C${x1+out*g*.9} ${y1} ${x2+into*g*.9} ${y2} ${x2} ${y2}`:`M${x1} ${y1}C${x1+out*g} ${y1} ${x2+into*g*2} ${y2} ${x2} ${y2}`;
-    const p=document.createElementNS(NS,"path");p.setAttribute("d",d);
-    p.setAttribute("class",pass);p.dataset.a=f;p.dataset.b=c.path;svg.append(p)}
+    const row=rect(buttons[f]),to=rect(buttons[c.path]),home=buttons[f].closest(".table"),A=rect(home),B=rect(buttons[c.path].closest(".table"));
+    const shift=B.left+B.width/2-A.left-A.width/2,same=Math.abs(shift)<A.width/2,flip=(c.name.length%2)*2-1;
+    const out=same?flip:Math.sign(shift),into=same?flip:-out,crowded=home.parentNode.children.length>1;
+    const t={f,c,same,out,into,y1:row.top+row.height/2-box.top,y2:to.top+to.height/2-box.top,x1:(out>0?A.right:A.left)-box.left,
+      x2:(into>0?B.right:B.left)-box.left,floor:rect(home.parentNode).bottom-box.top};
+    // Between tables a line gets its own lane in the gap. Lines from one column share a lane.
+    if(crowded){t.gap=Math.round((t.x1+out*GAP/2)/12);(lanes[t.gap]??=new Map()).set(f,t)}
+    routes.push(t)}
+  for(const k in lanes){
+    const order=[...lanes[k].values()].sort((a,b)=>b.out-a.out||(a.out>0?b.y1-a.y1:a.y1-b.y1));
+    lanes[k]=Object.fromEntries(order.map((t,i)=>[t.f,(i-(order.length-1)/2)*Math.min(9,24/order.length)]))}
+  const shape=t=>{
+    const {x1,y1,x2,y2,out,into,same}=t,g=Math.min(110,innerWidth*.09,same?70:110);
+    if(t.gap===undefined)return same?`M${x1} ${y1}C${x1+out*g*.9} ${y1} ${x2+into*g*.9} ${y2} ${x2} ${y2}`:`M${x1} ${y1}C${x1+out*g} ${y1} ${x2+into*g*2} ${y2} ${x2} ${y2}`;
+    const x=x1+out*GAP/2+lanes[t.gap][t.f],r=Math.min(12,Math.abs(x-x1)),drop=(y2-t.floor)*.5;
+    return `M${x1} ${y1}H${x-out*r}Q${x} ${y1} ${x} ${y1+r}V${t.floor}C${x} ${t.floor+drop} ${x2+into*g*1.3} ${y2} ${x2} ${y2}`};
+  for(const pass of ["halo",""])for(const t of routes){
+    const p=document.createElementNS(NS,"path");p.setAttribute("d",shape(t));
+    p.setAttribute("class",pass);p.dataset.a=t.f;p.dataset.b=t.c.path;svg.append(p)}
   light()}
 let lit=new Set(),hits=new Set(),veiled=false;
 function light(){
