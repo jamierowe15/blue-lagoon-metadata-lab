@@ -31,8 +31,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--mag);outline-offset:2px;box-shadow:0 0 0 2px #fff}
 #map{position:relative;padding:0 clamp(1rem,5vw,4rem) 9rem}
 #threads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
-#threads path{fill:none;stroke:var(--ink);stroke-opacity:.3;stroke-width:2;transition:stroke-opacity .25s}
-.busy #threads path{stroke-opacity:.08}
+#threads path{fill:none;stroke:url(#water);stroke-width:2.2;transition:stroke-opacity .25s}
+#threads path.halo{stroke:none}
+.busy #threads path{stroke-opacity:.28}
 .busy #threads path.on{stroke:var(--mag);stroke-opacity:1;stroke-width:4;paint-order:stroke}
 .busy #threads path.halo{stroke:#fff;stroke-opacity:0;stroke-width:8}
 .busy #threads path.halo.on{stroke:#fff;stroke-opacity:.95;stroke-width:8}
@@ -99,6 +100,12 @@ const up=p=>reach([p],x=>by[x]?.from),down=p=>reach([p],x=>kids[x]);
 
 function draw(){
   const box=map.getBoundingClientRect(),NS="http://www.w3.org/2000/svg";svg.replaceChildren();
+  // Lines are dark in shallow water and light in deep water, at the same depths as the background.
+  const sea=$("main").getBoundingClientRect(),water=document.createElementNS(NS,"linearGradient");
+  for(const [k,v] of Object.entries({id:"water",gradientUnits:"userSpaceOnUse",x1:0,x2:0,y1:sea.top-box.top,y2:sea.bottom-box.top}))water.setAttribute(k,v);
+  for(const [at,color,opacity] of [[.42,"#0b3a50",.3],[.45,"#9ed8de",.65],[.62,"#aee6ea",.85]]){const stop=document.createElementNS(NS,"stop");
+    stop.setAttribute("offset",at);stop.setAttribute("stop-color",color);stop.setAttribute("stop-opacity",opacity);water.append(stop)}
+  svg.append(water);
   for(const pass of ["halo",""])for(const c of data.columns)for(const f of c.from){
     if(!buttons[f])continue;
     // Lines leave and enter at the side of a row, so they run around tables, not over them.
