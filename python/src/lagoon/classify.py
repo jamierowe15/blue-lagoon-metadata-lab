@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Decide what a column holds from its name and a sample of its values."""
 import re
 from dataclasses import dataclass

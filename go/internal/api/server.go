@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package api serves the catalogue over HTTP.
 package api
 

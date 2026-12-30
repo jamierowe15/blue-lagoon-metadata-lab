@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Two test pods. "probe" may reach the API. "stranger" may reach nothing.
 apiVersion: v1
 kind: Pod

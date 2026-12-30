@@ -1,4 +1,4 @@
-# Contributing
+# <a href="README.md"><img src="docs/assets/head-contribute.svg" width="40" align="center" alt="Front page"></a> Contributing
 
 Every change goes through a branch and a pull request, and the *lab* workflow must pass.
 
@@ -12,3 +12,5 @@ Every change goes through a branch and a pull request, and the *lab* workflow mu
 | Change who can do what | `onboarding/access.json` | Give the smallest role that works |
 
 If a change adds a capability, add it to `capabilities.yaml` with the check that proves it.
+
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Turn the results of a real run into the data behind the live map.
 
     python scripts/site_data.py out site/data.json
@@ -46,6 +47,7 @@ def main(results: Path, target: Path) -> None:
         "run": os.environ.get("RUN_URL", ""),
         "facts": findings["facts"],
         "personal": sorted({f["column"] for f in findings["personal_data"]}),
+        "masked": sorted(findings.get("protected", [])),
         "hidden": sorted({f["column"] for f in findings["hidden_sensitive"]}),
         "columns": columns,
     }, indent=1), encoding="utf-8")

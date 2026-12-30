@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Alerts are code, so they get tests too: promtool test rules alerts_test.yml
 rule_files: [alerts.yml]
 evaluation_interval: 1m

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # The on-site half. Runs as root inside a temporary Linux that start.bat creates
 # and later deletes. It must never be run in a Linux you want to keep.
 set -euo pipefail

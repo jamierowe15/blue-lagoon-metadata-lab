@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # How the classifier decides. Points for a matching column name plus points
 # for matching values. Change the numbers here, not in the code.
 #   tag_at:    score needed to apply the label automatically

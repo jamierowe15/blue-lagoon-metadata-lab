@@ -1,4 +1,4 @@
-# Runbook
+# <a href="../README.md"><img src="assets/head-runbook.svg" width="40" align="center" alt="Front page"></a> Runbook
 
 What to do when an alert fires. Each alert links to its section here.
 
@@ -29,3 +29,9 @@ What to do when an alert fires. Each alert links to its section here.
 ## After an incident
 
 Write down what happened, when it was noticed, the cause, and the check that would have caught it sooner. Then add that check.
+
+---
+
+[Front page](../README.md)
+
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Human decisions on columns the classifier could not settle.
 
 Owners write these in onboarding/decisions.yaml and a second person approves.
@@ -39,8 +40,17 @@ def load(path: Path, rules: dict) -> list[Decision]:
         # Nobody may lower the protection on data without a second person.
         if not decision.approved_by or decision.approved_by == decision.decided_by:
             raise DecisionError(f"{decision.column}: someone else must approve this")
+        if any(d.column == decision.column for d in decisions):
+            raise DecisionError(f"{decision.column}: decided twice, keep one")
         decisions.append(decision)
     return decisions
+
+
+def unused(decisions: list[Decision], catalogs: dict[str, dict]) -> list[str]:
+    """Decisions about columns that are gone. Only the sources given here are checked."""
+    known = {f"{source}.{t['name']}.{c['name']}" for source, catalog in catalogs.items()
+             for t in catalog["tables"] for c in t["columns"]}
+    return [d.column for d in decisions if d.column.split(".")[0] in catalogs and d.column not in known]
 
 
 def apply(source: str, catalog: dict, decisions: list[Decision], rules: dict) -> None:

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # What this project demonstrates, and which checks prove it.
 # scripts/checklist.py marks an item as passed only if every check really ran.
 # "workflow" items need a cloud account, so they are looked up separately.
@@ -48,4 +49,5 @@ Semantic technologies:
 Self-service and scale:
   - { title: Onboarding by form or file, checks: [python-tests, terraform-onboards], where: .github/ISSUE_TEMPLATE/onboard.yml }
   - { title: A second person approves decisions, checks: [python-tests, human-decision], where: python/src/lagoon/decisions.py }
+  - { title: "Masked views, built from what was found", checks: [python-tests, masking], where: python/src/lagoon/protect.py }
   - { title: "1,000 sources, with failures contained", checks: [scale], where: scripts/e2e.py }

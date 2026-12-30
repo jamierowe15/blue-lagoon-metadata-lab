@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Self-service onboarding: fill in a form, get an answer, open a pull request.
 name: onboard
 on:

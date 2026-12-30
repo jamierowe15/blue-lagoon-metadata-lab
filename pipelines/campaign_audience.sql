@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 -- Built from customer_contacts, so it is two steps away from the orders.
 CREATE TABLE "kingston-payments"."campaign_audience" AS
 WITH latest AS (

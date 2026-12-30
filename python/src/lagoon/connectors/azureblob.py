@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Read CSV files from an Azure Storage container.
 
 No account key is ever used. On GitHub, DefaultAzureCredential signs in as a

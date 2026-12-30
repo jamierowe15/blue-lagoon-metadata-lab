@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Lineage and the knowledge graph."""
 from pathlib import Path
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Run once in Azure Cloud Shell. It lets this GitHub repo sign in without a
 # password, using two identities: one that builds and one that can only read.
 set -euo pipefail

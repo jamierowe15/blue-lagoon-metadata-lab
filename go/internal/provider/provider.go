@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package provider is a custom Terraform provider for the catalogue API.
 package provider
 

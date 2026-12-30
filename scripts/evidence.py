@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Record which checks really ran, so the checklist cannot claim more.
 
     python scripts/evidence.py go-tests -- go test ./...

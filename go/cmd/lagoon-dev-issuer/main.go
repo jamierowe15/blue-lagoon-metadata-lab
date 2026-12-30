@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Command lagoon-dev-issuer hands out test tokens on this machine only.
 // It replaces GitHub's sign-in service when the lab runs outside GitHub.
 package main

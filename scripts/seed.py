@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Create three small sources filled with invented data, then run the pipelines."""
 import csv
 import hashlib
@@ -78,6 +79,7 @@ def seed_orders() -> None:
 def seed_payments() -> None:
     reader_password = os.environ["READER_PASSWORD"]
     with psycopg.connect(os.environ["ADMIN_DSN"]) as db:
+        db.execute("DROP SCHEMA IF EXISTS masked CASCADE")
         db.execute("DROP TABLE IF EXISTS campaign_audience, customer_contacts, payments, accounts")
         db.execute("""CREATE TABLE accounts (
             account_id integer PRIMARY KEY, last_name text NOT NULL,

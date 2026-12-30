@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Run the platform on Kubernetes and check it from the inside.
 
 Needs kubectl pointed at a test cluster that already holds both lab images.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Two identities with different jobs. Neither has any Kubernetes permissions.
 apiVersion: v1
 kind: ServiceAccount

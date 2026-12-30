@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Short-lived Azure storage for the cloud scan. Created and deleted by each run.
 
 terraform {

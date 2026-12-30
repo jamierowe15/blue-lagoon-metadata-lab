@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Business terms. "broader" builds the hierarchy that the graph searches.
 - name: Personal Information
   definition: Information about a person who can be identified from it.

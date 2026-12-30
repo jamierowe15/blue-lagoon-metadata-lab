@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Call the API over and over, and count the calls that fail.
 
 Runs inside the cluster while the API is being replaced.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package devissuer is a stand-in identity provider for tests and local runs.
 package devissuer
 

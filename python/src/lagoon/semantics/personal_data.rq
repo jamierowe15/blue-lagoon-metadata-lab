@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Where is personal information, whatever it is called?
 # "Email" sits under "Contact Detail", which sits under "Personal Information".
 # skos:broader* follows that chain, however long it is.

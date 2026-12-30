@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """One connector per source type. Each has a scan(source, sample_rows) function.
 
 To support a new type, write that function and add it to CONNECTORS.

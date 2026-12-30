@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Treat a folder of CSV files as a source: one file is one table."""
 import csv
 from collections.abc import Iterable

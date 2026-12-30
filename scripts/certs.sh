@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Make a private certificate authority and a server certificate for one run.
 set -euo pipefail
 cd "$1"

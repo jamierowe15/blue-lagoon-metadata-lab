@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Run the whole platform and check it from the outside.
 
 On GitHub, sign-in tokens come from GitHub. Anywhere else, a small stand-in
@@ -226,6 +227,27 @@ def check_meaning() -> None:
     check("collibra-export", sum(i.get("type", {}).get("name") == "Column" for i in exported) > 25)
 
 
+def check_masking() -> None:
+    """Apply the script, then look at the data the way an analyst would."""
+    lagoon("protect", "--role", "analyst")
+    script = (ROOT / "out" / "protect-kingston-payments.sql").read_text()
+    with psycopg.connect(os.environ["ADMIN_DSN"], autocommit=True) as db:
+        if not db.execute("SELECT 1 FROM pg_roles WHERE rolname = 'analyst'").fetchone():
+            db.execute("CREATE ROLE analyst")
+        db.execute(script)
+        db.execute("SET ROLE analyst")
+        empty, spend = db.execute(
+            "SELECT count(audience_key) + count(greeting), count(spend) FROM masked.campaign_audience").fetchone()
+        try:
+            db.execute("SELECT * FROM campaign_audience")
+            closed = False
+        except psycopg.errors.InsufficientPrivilege:
+            closed = True
+    protected = json.loads((ROOT / "out" / "findings.json").read_text())["protected"]
+    check("masking", empty == 0 and spend > 0 and closed and protected.keys() >= HIDDEN | EXPECTED.keys(),
+          f"{len(protected)} columns are left empty for analysts, the hidden ones too")
+
+
 def check_scale(client: LagoonClient, count: int = 1000, broken: int = 10) -> None:
     """Onboard, scan and publish many small sources, some of them broken."""
     import sqlite3
@@ -274,6 +296,7 @@ def main() -> int:
             check_least_privilege()
             check_change_detection(client)
             check_meaning()
+            check_masking()
             check_scale(client)
             check_operations(client)
         finally:

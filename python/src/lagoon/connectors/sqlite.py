@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Read table structure and a small sample from a SQLite file."""
 import sqlite3
 from contextlib import closing

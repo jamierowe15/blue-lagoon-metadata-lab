@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package client is a small, reusable Go client for the catalogue API.
 package client
 

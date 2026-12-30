@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package auth checks sign-in tokens from identity providers we trust.
 //
 // There are no user accounts or shared passwords here. GitHub Actions or

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Export the catalogue in the JSON layout of Collibra's Import API.
 
 Collibra needs a licence, so this file has not been loaded into a real

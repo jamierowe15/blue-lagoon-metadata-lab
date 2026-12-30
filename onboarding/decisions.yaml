@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Columns the classifier could not settle. Someone else must approve each one.
 - column: mandeville-clinic.patients.email_opt_in
   label: null

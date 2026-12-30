@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Which columns look harmless but were built from more sensitive data?
 # The classifier cannot see this from names or values. Lineage can.
 PREFIX : <https://github.com/jamierowe15/blue-lagoon-metadata-lab/ontology#>

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Build the checklist from recorded evidence. A claim without proof fails."""
 import json
 import os
@@ -39,7 +40,7 @@ def judge(item: dict, found: dict[str, dict]) -> tuple[str, str]:
 
 def main() -> int:
     areas = yaml.safe_load((ROOT / "capabilities.yaml").read_text(encoding="utf-8"))
-    found, totals, lines = evidence(), {"PASS": 0, "FAIL": 0, "NOT RUN": 0}, []
+    found, totals, lines, page = evidence(), {"PASS": 0, "FAIL": 0, "NOT RUN": 0}, [], []
     for area, items in areas.items():
         lines += [f"\n### {area}\n", "| Capability | Result | Proof | Code |", "|---|---|---|---|"]
         for item in items:
@@ -47,7 +48,11 @@ def main() -> int:
             if not (ROOT / item["where"]).exists():
                 result, proof = "FAIL", "the code is missing"
             totals[result] += 1
+            page.append({"area": area, "title": item["title"], "where": item["where"],
+                         "result": result, "proof": proof})
             lines.append(f"| {item['title']} | {result} | {proof.replace('|', '/')} | `{item['where']}` |")
+    # The website shows the same list. See site/checklist.html.
+    (ROOT / "checklist.json").write_text(json.dumps({"checks": len(found), "items": page}, indent=1), encoding="utf-8")
     print("## Blue Lagoon checklist\n")
     print(f"**{totals['PASS']} passed, {totals['FAIL']} failed, {totals['NOT RUN']} not run yet.** "
           f"Built from {len(found)} checks in this run.")

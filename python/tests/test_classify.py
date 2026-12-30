@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 import pytest
 
 from lagoon.classify import classify, load_rules, luhn_ok, name_matches

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Scan many sources at once and describe what was found, without raw data."""
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed

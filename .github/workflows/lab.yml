@@ -1,9 +1,12 @@
+# SPDX-License-Identifier: MIT
 name: lab
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '40 8 18 * *' # once a month, so a change elsewhere is noticed
 
 permissions:
   contents: read
@@ -41,6 +44,8 @@ jobs:
       - uses: hashicorp/setup-terraform@v4
       - run: pip install -e "python[dev,azure]"
       - run: bash scripts/install-promtool.sh
+      - name: Links between pages
+        run: python scripts/check_links.py
       - name: Python tests
         run: python scripts/evidence.py python-tests -- pytest -q python/tests
       - name: Python style and security rules
@@ -192,4 +197,6 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: checklist
-          path: CHECKLIST.md
+          path: |
+            CHECKLIST.md
+            checklist.json

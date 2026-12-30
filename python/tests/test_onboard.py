@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 from pathlib import Path
 
 import pytest
@@ -53,3 +54,20 @@ def test_decisions_need_approval_reason_and_real_label(tmp_path, change, message
     path.write_text(yaml.safe_dump([item]))
     with pytest.raises(decisions.DecisionError, match=message):
         decisions.load(path, load_rules())
+
+
+def test_a_column_cannot_be_decided_twice(tmp_path):
+    import yaml
+    item = {"column": "a.b.c", "label": None, "reason": "because", "decided_by": "a@example.com",
+            "approved_by": "b@example.com", "change": "CHG-0001"}
+    path = tmp_path / "decisions.yaml"
+    path.write_text(yaml.safe_dump([item, {**item, "label": "Email"}]))
+    with pytest.raises(decisions.DecisionError, match="twice"):
+        decisions.load(path, load_rules())
+
+
+def test_a_decision_about_a_missing_column_is_noticed():
+    made = [decisions.Decision(c, None, "because", "a@example.com", "b@example.com", "CHG-0001")
+            for c in ("shop.t.kept", "shop.t.renamed", "elsewhere.t.c")]
+    catalogs = {"shop": {"tables": [{"name": "t", "columns": [{"name": "kept"}]}]}}
+    assert decisions.unused(made, catalogs) == ["shop.t.renamed"]

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 groups:
   - name: blue-lagoon
     rules:

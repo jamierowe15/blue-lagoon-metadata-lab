@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Command lagoon-api runs the catalogue API.
 package main
 

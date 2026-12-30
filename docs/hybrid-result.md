@@ -1,4 +1,4 @@
-# Hybrid run
+# <a href="../README.md"><img src="assets/head-hybrid.svg" width="40" align="center" alt="Front page"></a> Hybrid run
 
 Run on 2026-12-23, on a personal computer, with real Azure Storage. Unlike the main checklist, this one is not run by GitHub, because half of it is not in the cloud. All data is invented.
 
@@ -14,3 +14,9 @@ Run on 2026-12-23, on a personal computer, with real Azure Storage. Unlike the m
 | The catalogue holds no raw data | PASS | Only names, types and labels were saved |
 
 How it works: [hybrid.md](hybrid.md)
+
+---
+
+[Front page](../README.md)
+
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Creates real Azure storage, scans it, and deletes it. Setup: docs/cloud.md
 name: azure
 on:

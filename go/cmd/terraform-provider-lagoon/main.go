@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Command terraform-provider-lagoon is started by Terraform, not by people.
 package main
 

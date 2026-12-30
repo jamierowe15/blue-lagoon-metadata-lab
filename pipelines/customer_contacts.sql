@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 -- Joins orders from one system to accounts in another.
 CREATE TABLE "kingston-payments"."customer_contacts" AS
 SELECT a.account_id,

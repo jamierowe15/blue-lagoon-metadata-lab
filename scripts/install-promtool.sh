@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Install promtool, the Prometheus checker, and verify it is the real file.
 set -euo pipefail
 version=3.17.0

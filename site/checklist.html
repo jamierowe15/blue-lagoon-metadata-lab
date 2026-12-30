@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blue Lagoon: the checklist</title>
+<meta name="description" content="Every claim this project makes, and the check that proved it in the latest run.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%235dbac8'/%3E%3Ccircle cx='17' cy='17' r='10' fill='%23136f8c'/%3E%3Ccircle cx='18' cy='18' r='5' fill='%2307324a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--ink:#0b3a50;--soft:#3a6272}
+*{box-sizing:border-box}
+body{margin:0;font:400 1.0625rem/1.5 Overpass,sans-serif;color:var(--ink);background:#e3f4f6}
+header{background:linear-gradient(#5dbac8,#9ed8de);padding:clamp(1.5rem,5vw,3rem) clamp(1rem,5vw,4rem) clamp(3.5rem,8vw,5.5rem);position:relative}
+h1{font:italic 400 clamp(2.6rem,8vw,5rem)/1.05 Chart,serif;margin:.6rem 0 .3rem;letter-spacing:-.02em}
+header p{margin:0;max-width:42rem;font-size:1.15rem}
+.back{display:inline-flex;align-items:center;min-height:44px;padding:.4rem 1.1rem;border-radius:99px;background:linear-gradient(#fac39b,#ee9a68);border:1.5px solid #d57b46;color:#592709;font-weight:600;text-decoration:none}
+.shore{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(2rem,5vw,3.6rem);display:block}
+main{padding:.5rem clamp(1rem,5vw,4rem) 3rem;max-width:88rem;margin:auto}
+h2{font:italic 400 1.7rem/1.2 Chart,serif;margin:2.2rem 0 .9rem}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr))}
+li{background:#fff;border-radius:22px;padding:1rem 1.15rem 1.05rem;box-shadow:0 6px 20px #07324a1a;display:flex;flex-direction:column;gap:.35rem}
+b{font-weight:600;font-size:1.08rem;line-height:1.3}
+li p{margin:0;color:var(--soft);font-size:.96rem;overflow-wrap:anywhere;flex:1}
+.mark{align-self:flex-start;border-radius:99px;padding:.1rem .75rem;font-size:.86rem;font-weight:600;background:#9ddcbd;color:#0b412b}
+.mark.wait{background:#f5dd9c;color:#533903}.mark.bad{background:#f8b0a0;color:#5b1c10}
+li a{color:#136078;font-weight:600;font-size:.96rem;align-self:flex-start;padding:.2rem 0}
+:focus-visible{outline:3px solid #a3125c;outline-offset:2px;border-radius:8px}
+</style>
+</head>
+<body>
+<header>
+<a class="back" href="./">Back to the live map</a>
+<h1>The checklist</h1>
+<p id="sum">Loading the results of the latest run.</p>
+<svg class="shore" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path fill="#e3f4f6" d="M0 48C120 20 230 62 380 44S620 8 780 30s250 34 420 4v46H0z"/></svg>
+</header>
+<main></main>
+<script>
+const REPO="https://github.com/jamierowe15/blue-lagoon-metadata-lab",main=document.querySelector("main"),sum=document.querySelector("#sum");
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const MARK={"PASS":["Passed",""],"NOT RUN":["Needs a cloud account","wait"],"FAIL":["Failed","bad"]};
+const get=f=>fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()});
+Promise.all([get("checklist.json"),get("data.json").catch(()=>({}))]).then(([list,run])=>{
+  const n=r=>list.items.filter(i=>i.result===r).length,wait=n("NOT RUN"),bad=n("FAIL");
+  sum.textContent=`${n("PASS")} of ${list.items.length} claims passed${run.date?` on ${run.date}`:""}.`+(wait?` ${wait} can only run with a cloud account.`:"")+(bad?` ${bad} failed.`:"")+" Each one passes only if its check really ran. ";
+  if(/^https:\/\/github\.com\//.test(run.run)){const a=el("a","","See that run");a.href=run.run;a.style.color="inherit";sum.append(a)}
+  for(const area of new Set(list.items.map(i=>i.area))){
+    const ul=el("ul");
+    for(const i of list.items.filter(x=>x.area===area)){
+      const li=el("li"),[word,kind]=MARK[i.result]||MARK.FAIL,a=el("a","","Open the code");
+      a.href=`${REPO}/tree/main/${i.where}`;a.setAttribute("aria-label",`Open the code: ${i.title}`);
+      // A proof can be a link written as [text](address).
+      const m=/^\[(.+)\]\((https:\/\/github\.com\/[^)]+)\)$/.exec(i.proof),p=el("p","",m?null:i.proof[0].toUpperCase()+i.proof.slice(1));
+      if(m){const l=el("a","",m[1]);l.href=m[2];p.append(l)}
+      li.append(el("span","mark "+kind,word),el("b","",i.title),p,a);ul.append(li)}
+    main.append(el("h2","",area),ul)}
+}).catch(()=>{sum.textContent="The results did not load. ";const a=el("a","","See the runs on GitHub");a.href=REPO+"/actions/workflows/lab.yml";a.style.color="inherit";sum.append(a)});
+</script>
+</body>
+</html>

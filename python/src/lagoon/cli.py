@@ -1,4 +1,5 @@
-"""Command line: lagoon validate | try | register | scan | lineage | graph | export | token"""
+# SPDX-License-Identifier: MIT
+"""Command line: lagoon validate | try | register | scan | lineage | graph | protect | export | token"""
 import argparse
 import json
 import sys
@@ -6,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from . import collibra, decisions, graph, lineage, onboard
+from . import collibra, decisions, graph, lineage, onboard, protect
 from .classify import load_rules
 from .models import Source
 from .scan import columns, scan_all
@@ -60,14 +61,17 @@ def scan(args) -> int:
         print("FAILED: there are no onboarded sources to scan", file=sys.stderr)
         return 1
     settled = decisions.load(args.folder / "decisions.yaml", load_rules())
-    failed = 0
+    failed, seen = 0, {}
     for result in scan_all(sources, settled):
         if result.error:
             failed += 1
             print(f"FAILED {result.source.name}: {result.error}", file=sys.stderr)
             continue
         client.put("catalogs", result.source.name, result.catalog)
+        seen[result.source.name] = result.catalog
         print(f"scanned {result.source.name}: {len(result.catalog['tables'])} tables")
+    for column in decisions.unused(settled, seen):
+        print(f"WARNING: decisions.yaml settles {column}, which is not there anymore", file=sys.stderr)
     return 1 if failed else 0
 
 
@@ -99,6 +103,27 @@ def build_graph(args) -> int:
     return 0 if conforms else 1
 
 
+def protect_sources(args) -> int:
+    """Write the masking script for every PostgreSQL source. A person reads it and applies it."""
+    client = LagoonClient.from_env()
+    path = args.out / "findings.json"
+    if not path.exists():
+        # Without the graph, columns found through lineage would be left open.
+        print("FAILED: run 'lagoon graph' first, so hidden columns are covered too", file=sys.stderr)
+        return 1
+    findings = json.loads(path.read_text(encoding="utf-8"))
+    catalogs = bodies(client, "catalogs")
+    reasons = protect.covered(catalogs, [f["column"] for f in findings["hidden_sensitive"]])
+    for source in bodies(client, "sources").values():
+        if source["type"] == "postgres" and source["name"] in catalogs:
+            text = protect.script(source["name"], catalogs[source["name"]], reasons, args.role)
+            (args.out / f"protect-{source['name']}.sql").write_text(text, encoding="utf-8")
+            print(f"wrote protect-{source['name']}.sql")
+    path.write_text(json.dumps({**findings, "protected": reasons}, indent=2), encoding="utf-8")
+    print(f"{len(reasons)} columns are left empty for {args.role}")
+    return 0
+
+
 def export(args) -> int:
     client = LagoonClient.from_env()
     items = collibra.export(list(bodies(client, "sources").values()), bodies(client, "catalogs"),
@@ -128,6 +153,9 @@ def main() -> int:
     p.add_argument("--pipelines", type=Path, default=Path("pipelines"))
     p.set_defaults(run=trace)
     commands.add_parser("graph").set_defaults(run=build_graph)
+    p = commands.add_parser("protect")
+    p.add_argument("--role", default="analyst")
+    p.set_defaults(run=protect_sources)
     commands.add_parser("export").set_defaults(run=export)
     p = commands.add_parser("token")
     p.add_argument("--audience", default=AUDIENCE)

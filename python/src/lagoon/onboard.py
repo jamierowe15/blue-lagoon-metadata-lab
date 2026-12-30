@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Load and check source files, so an owner can onboard without code."""
 import re
 from pathlib import Path

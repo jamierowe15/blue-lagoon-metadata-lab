@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Python SDK for the catalogue API. It uses only the standard library.
 
     from lagoon.sdk import LagoonClient

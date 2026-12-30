@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Onboarding as code: every file in sources/ becomes a source in the catalogue.
 # Owners edit YAML. Terraform works out what to add, change or remove.
 

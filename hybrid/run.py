@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Catalogue an on-site database and Azure Storage together, then prove it.
 
 Runs on a machine outside Azure. hybrid/start.bat prepares everything first.

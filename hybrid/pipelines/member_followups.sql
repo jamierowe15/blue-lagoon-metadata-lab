@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 -- Joins a file kept in Azure to a table kept on site. The result stays on site.
 CREATE TABLE "portland-branch"."member_followups" AS
 SELECT m.member_id,

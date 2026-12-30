@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Read table structure and a small sample from Databricks Unity Catalog."""
 import json
 import os

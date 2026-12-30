@@ -1,4 +1,5 @@
 @echo off
+rem SPDX-License-Identifier: MIT
 setlocal
 title Blue Lagoon hybrid run
 rem Scans a database on this computer and a file in Azure together, then removes

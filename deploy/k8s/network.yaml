@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Nothing may talk to anything unless a rule below allows it.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

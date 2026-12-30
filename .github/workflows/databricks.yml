@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Scans the sample tables in a real Databricks workspace. Setup: docs/cloud.md
 name: databricks
 on:

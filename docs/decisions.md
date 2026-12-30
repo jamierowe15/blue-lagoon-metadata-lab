@@ -1,4 +1,4 @@
-# Design decisions
+# <a href="../README.md"><img src="assets/head-decisions.svg" width="40" align="center" alt="Front page"></a> Design decisions
 
 Each one says what was chosen, why, and what it costs.
 
@@ -45,3 +45,15 @@ DCAT describes datasets, SKOS describes terms, PROV describes lineage and SHACL 
 Scanning is mostly waiting for databases, so threads are enough and simpler than separate machines. One failed source is recorded and the rest continue.
 
 **Cost:** one machine is the limit. The next step would be a queue with several scanners, and scanning only what changed.
+
+## 8. Masked views for analysts
+
+Knowing where sensitive data is does not protect it. Views work in every PostgreSQL version without an extension, keep the same column names, and are easy to read before they are applied. Columns are listed one by one, so anything new stays closed until it is scanned.
+
+**Cost:** an empty column cannot be used to join tables. Someone who needs that has to ask for access. The views also have to be written again after a table changes.
+
+---
+
+[Front page](../README.md)
+
+<!-- SPDX-License-Identifier: MIT -->

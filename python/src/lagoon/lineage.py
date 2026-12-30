@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Work out which columns feed which, by reading the pipeline SQL.
 
 Each pipeline is one CREATE TABLE ... AS SELECT. Table names are written as

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 @prefix : <https://github.com/jamierowe15/blue-lagoon-metadata-lab/ontology#> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .

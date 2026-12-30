@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Publishes the live map from the results of the latest successful lab run.
 name: pages
 on:
@@ -32,6 +33,12 @@ jobs:
         with:
           name: results
           path: out
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: checklist
+          path: site
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
       - name: Turn the results into map data

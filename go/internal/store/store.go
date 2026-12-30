@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+
 // Package store keeps catalogue records in PostgreSQL, so any number of API
 // copies can run at once without disagreeing.
 package store

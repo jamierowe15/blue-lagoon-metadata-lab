@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """The shapes of data passed between the parts of the scanner."""
 from dataclasses import asdict, dataclass, field
 

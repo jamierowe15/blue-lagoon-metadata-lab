@@ -1,4 +1,4 @@
-# Hybrid run
+# <a href="../README.md"><img src="assets/head-hybrid.svg" width="40" align="center" alt="Front page"></a> Hybrid run
 
 Many organizations keep some data in their own building and some in the cloud. This run shows Blue Lagoon working across both at once.
 
@@ -30,3 +30,9 @@ If the window is closed halfway, run it again. It removes what was left behind b
 ## Limits
 
 This is one computer and one small file. It shows the pattern. It does not include a private network link such as a VPN or ExpressRoute, which a real organization would probably use.
+
+---
+
+[Front page](../README.md)
+
+<!-- SPDX-License-Identifier: MIT -->

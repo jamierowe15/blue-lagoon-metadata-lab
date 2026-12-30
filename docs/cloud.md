@@ -1,4 +1,4 @@
-# Cloud setup
+# <a href="../README.md"><img src="assets/head-cloud.svg" width="40" align="center" alt="Front page"></a> Cloud setup
 
 The main lab needs no accounts. These two extra workflows use real cloud services. The checklist shows them as "not run" until they succeed once.
 
@@ -29,3 +29,9 @@ Scans the sample tables in a Databricks workspace. The Free Edition is enough.
 2. Create a personal access token in your user settings, with a short lifetime.
 3. In GitHub, add the variables `DATABRICKS_HOST` (the full address, starting with `https://`) and `DATABRICKS_WAREHOUSE_ID`, and the **secret** `DATABRICKS_TOKEN`.
 4. Go to Actions, choose *databricks*, then *Run workflow*.
+
+---
+
+[Front page](../README.md)
+
+<!-- SPDX-License-Identifier: MIT -->

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 @prefix : <https://github.com/jamierowe15/blue-lagoon-metadata-lab/ontology#> .
 @prefix dcat: <http://www.w3.org/ns/dcat#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .

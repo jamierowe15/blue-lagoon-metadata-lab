@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Cloud connectors against stand-ins. The real services have their own workflows."""
 import json
 import threading

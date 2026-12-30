@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Turn the catalogue into a knowledge graph that can answer questions."""
 from importlib import resources
 from urllib.parse import quote

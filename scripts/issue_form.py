@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Turn an onboarding issue into a source file, or explain what is wrong.
 
 The issue is written by someone we may not know, so its text is only ever
