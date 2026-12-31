@@ -13,11 +13,11 @@
 </p>
 
 <p align="center">
-  <a href="go"><img alt="Go" src="docs/assets/pill-go.svg" height="36"></a>
-  <a href="python"><img alt="Python" src="docs/assets/pill-python.svg" height="36"></a>
-  <a href="go/internal/provider"><img alt="Terraform" src="docs/assets/pill-terraform.svg" height="36"></a>
-  <a href="deploy/k8s"><img alt="Kubernetes" src="docs/assets/pill-kubernetes.svg" height="36"></a>
-  <a href="go/internal/store"><img alt="PostgreSQL" src="docs/assets/pill-postgresql.svg" height="36"></a>
+  <a href="docs/built-with/go.md"><img alt="Go" src="docs/assets/pill-go.svg" height="36"></a>
+  <a href="docs/built-with/python.md"><img alt="Python" src="docs/assets/pill-python.svg" height="36"></a>
+  <a href="docs/built-with/terraform.md"><img alt="Terraform" src="docs/assets/pill-terraform.svg" height="36"></a>
+  <a href="docs/built-with/kubernetes.md"><img alt="Kubernetes" src="docs/assets/pill-kubernetes.svg" height="36"></a>
+  <a href="docs/built-with/postgresql.md"><img alt="PostgreSQL" src="docs/assets/pill-postgresql.svg" height="36"></a>
   <a href="LICENSE"><img alt="MIT license" src="docs/assets/pill-license.svg" height="36"></a>
 </p>
 

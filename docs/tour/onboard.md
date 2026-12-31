@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: MIT -->
 
-<a href="../../onboarding"><img src="../assets/tile-onboard.svg" width="176" alt="See what owners edit"></a>
+<a href="https://github.com/jamierowe15/blue-lagoon-metadata-lab/issues/new?template=onboard.yml"><img src="../assets/tile-onboard.svg" width="176" alt="Open the form"></a>
 
 # Onboard
 

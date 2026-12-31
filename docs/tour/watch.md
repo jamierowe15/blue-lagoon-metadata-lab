@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: MIT -->
 
-<a href="../../deploy/monitoring"><img src="../assets/tile-watch.svg" width="176" alt="See the alerts"></a>
+<a href="../runbook.md"><img src="../assets/tile-watch.svg" width="176" alt="What to do when an alert fires"></a>
 
 # Watch
 
